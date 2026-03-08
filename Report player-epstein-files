@@ -1,0 +1,183 @@
+-- [[ kaii Report | 12 GROUPS x 5 SLOTS - TOTAL 60 ]] --
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+
+local SaveFile = "kairyu_Report_Crimson_V4.json"
+local Data = {
+    Reports = {},
+    Separators = {
+        "GROUP 1", "GROUP 2", "GROUP 3", "GROUP 4", "GROUP 5", "GROUP 6", "GROUP 7", "GROUP 8", "GROUP 9", "GROUP 10", "GROUP 11", "GROUP 12"
+    }
+}
+
+-- [[ FIX: Pastikan 60 Slot Terdaftar Semua ]] --
+for i = 1, 60 do
+    if not Data.Reports[i] then
+        Data.Reports[i] = "Slot " .. i .. ": [Click to edit]"
+    end
+end
+
+-- Load Data Lama (kalau ada)
+if isfile(SaveFile) then
+    local success, decoded = pcall(function() return HttpService:JSONDecode(readfile(SaveFile)) end)
+    if success then 
+        -- Gabungkan data lama dengan slot baru jika ada penambahan
+        for i, v in pairs(decoded.Reports) do Data.Reports[i] = v end
+        for i, v in pairs(decoded.Separators) do Data.Separators[i] = v end
+    end
+end
+
+local function SaveAll()
+    writefile(SaveFile, HttpService:JSONEncode(Data))
+end
+
+local Gui = Instance.new("ScreenGui", gethui())
+Gui.Name = "kaiiReport_Crimson_V4"
+
+local Main = Instance.new("Frame", Gui)
+Main.Size = UDim2.new(0, 350, 0, 450)
+Main.Position = UDim2.new(0.5, -175, 0.5, -225)
+Main.BackgroundColor3 = Color3.fromRGB(15, 0, 0)
+Main.BorderSizePixel = 0
+Main.Active = true
+Main.Draggable = true
+Main.ClipsDescendants = true 
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 10)
+
+local Stroke = Instance.new("UIStroke", Main)
+Stroke.Color = Color3.fromRGB(150, 0, 0)
+Stroke.Thickness = 1.5
+
+local Header = Instance.new("Frame", Main)
+Header.Size = UDim2.new(1, 0, 0, 40)
+Header.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+Instance.new("UICorner", Header)
+
+local Title = Instance.new("TextLabel", Header)
+Title.Size = UDim2.new(0.7, 0, 1, 0); Title.Position = UDim2.new(0, 15, 0, 0)
+Title.Text = "Kairyu | REPORT PLAYER | UPDATE!"; Title.TextColor3 = Color3.new(1, 1, 1)
+Title.Font = Enum.Font.GothamBold; Title.TextSize = 14; Title.BackgroundTransparency = 1; Title.TextXAlignment = "Left"
+
+local MinBtn = Instance.new("TextButton", Header)
+MinBtn.Size = UDim2.new(0, 30, 0, 30)
+MinBtn.Position = UDim2.new(1, -35, 0, 5)
+MinBtn.Text = "-"
+MinBtn.TextColor3 = Color3.new(1, 1, 1)
+MinBtn.BackgroundColor3 = Color3.fromRGB(120, 0, 0)
+MinBtn.Font = Enum.Font.GothamBold; MinBtn.TextSize = 18
+Instance.new("UICorner", MinBtn)
+
+local Scroll = Instance.new("ScrollingFrame", Main)
+Scroll.Size = UDim2.new(1, -20, 0, 390); Scroll.Position = UDim2.new(0, 10, 0, 50)
+Scroll.BackgroundTransparency = 1; Scroll.BorderSizePixel = 0
+Scroll.CanvasSize = UDim2.new(0, 0, 0, 3200); Scroll.ScrollBarThickness = 2
+Scroll.ScrollBarImageColor3 = Color3.fromRGB(255, 0, 0)
+
+local Layout = Instance.new("UIListLayout", Scroll)
+Layout.Padding = UDim.new(0, 8)
+
+-- [[ MINIMIZE LOGIC ]] --
+local isMinimized = false
+MinBtn.MouseButton1Click:Connect(function()
+    isMinimized = not isMinimized
+    if isMinimized then
+        Scroll.Visible = false
+        Main:TweenSize(UDim2.new(0, 350, 0, 40), "Out", "Quart", 0.3, true)
+        MinBtn.Text = "+"
+    else
+        Main:TweenSize(UDim2.new(0, 350, 0, 450), "Out", "Quart", 0.3, true)
+        task.delay(0.2, function() Scroll.Visible = true end)
+        MinBtn.Text = "-"
+    end
+end)
+
+-- [[ SLOT CREATION ]] --
+local function CreateSlot(index, defaultText)
+    local SlotFrame = Instance.new("Frame", Scroll)
+    SlotFrame.Size = UDim2.new(1, -5, 0, 48)
+    SlotFrame.BackgroundColor3 = Color3.fromRGB(30, 0, 0)
+    Instance.new("UICorner", SlotFrame)
+    local sStroke = Instance.new("UIStroke", SlotFrame)
+    sStroke.Color = Color3.fromRGB(100, 0, 0)
+
+    local TextScroll = Instance.new("ScrollingFrame", SlotFrame)
+    TextScroll.Size = UDim2.new(1, -20, 1, 0)
+    TextScroll.Position = UDim2.new(0, 10, 0, 0)
+    TextScroll.BackgroundTransparency = 1
+    TextScroll.CanvasSize = UDim2.new(12, 0, 0, 0) 
+    TextScroll.ScrollBarThickness = 0
+    TextScroll.ClipsDescendants = true
+    TextScroll.ZIndex = 1
+
+    local EditBox = Instance.new("TextBox", TextScroll)
+    EditBox.Size = UDim2.new(1, 0, 1, 0)
+    EditBox.BackgroundTransparency = 1
+    EditBox.Text = defaultText or ""
+    EditBox.TextColor3 = Color3.fromRGB(255, 200, 200)
+    EditBox.Font = Enum.Font.Gotham
+    EditBox.TextSize = 15 
+    EditBox.TextXAlignment = "Left"
+    EditBox.ClearTextOnFocus = false
+    EditBox.ZIndex = 1
+
+    local CopyBtn = Instance.new("TextButton", SlotFrame)
+    CopyBtn.Size = UDim2.new(0, 60, 0, 30)
+    CopyBtn.Position = UDim2.new(1, -70, 0.5, -15)
+    CopyBtn.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+    CopyBtn.Text = "Copy"
+    CopyBtn.TextColor3 = Color3.new(1, 1, 1)
+    CopyBtn.Font = Enum.Font.GothamBold
+    CopyBtn.TextSize = 10
+    CopyBtn.ZIndex = 5
+    Instance.new("UICorner", CopyBtn)
+
+    EditBox.FocusLost:Connect(function()
+        Data.Reports[index] = EditBox.Text
+        SaveAll()
+    end)
+
+    CopyBtn.MouseButton1Click:Connect(function()
+        setclipboard(EditBox.Text)
+        CopyBtn.Text = "✓"; task.wait(0.8); CopyBtn.Text = "Copy"
+    end)
+end
+
+-- [[ SEPARATOR ]] --
+local function CreateEditableSeparator(sepIndex)
+    local SepContainer = Instance.new("Frame", Scroll)
+    SepContainer.Size = UDim2.new(1, -5, 0, 30)
+    SepContainer.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+    SepContainer.BackgroundTransparency = 0.85
+    Instance.new("UICorner", SepContainer).CornerRadius = UDim.new(0, 6)
+
+    local EditSep = Instance.new("TextBox", SepContainer)
+    EditSep.Size = UDim2.new(1, -20, 1, 0)
+    EditSep.Position = UDim2.new(0, 10, 0, 0)
+    EditSep.BackgroundTransparency = 1
+    EditSep.Text = Data.Separators[sepIndex] or "..."
+    EditSep.TextColor3 = Color3.fromRGB(255, 50, 50)
+    EditSep.Font = Enum.Font.GothamBold
+    EditSep.TextSize = 13
+    EditSep.TextXAlignment = "Left"
+    EditSep.ClearTextOnFocus = false
+
+    EditSep.FocusLost:Connect(function() 
+        Data.Separators[sepIndex] = EditSep.Text
+        SaveAll() 
+    end)
+end
+
+-- [[ RENDER LOGIC FIXED ]] --
+for g = 1, 12 do
+    CreateEditableSeparator(g)
+    for s = 1, 5 do
+        local reportIndex = ((g - 1) * 5) + s
+        CreateSlot(reportIndex, Data.Reports[reportIndex])
+    end
+end
+
+UIS.InputBegan:Connect(function(input, gpe)
+    if not gpe and input.KeyCode == Enum.KeyCode.J then Main.Visible = not Main.Visible end
+end)
